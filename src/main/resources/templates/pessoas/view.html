@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="layout :: layout(~{::title}, ~{::content})"
+>
+  <head>
+    <title>Detalhes da Pessoa</title>
+  </head>
+  <body>
+    <div th:fragment="content">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Detalhes da Pessoa</h2>
+        <div>
+          <a
+            th:href="@{/pessoas/edit/{id}(id=${pessoa.id})}"
+            class="btn btn-warning"
+            >Editar</a
+          >
+          <a th:href="@{/pessoas}" class="btn btn-secondary">Voltar</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <p><strong>ID:</strong> <span th:text="${pessoa.id}"></span></p>
+          <p><strong>Nome:</strong> <span th:text="${pessoa.nome}"></span></p>
+          <p><strong>Tipo:</strong> <span th:text="${pessoa.tipo}"></span></p>
+          <p>
+            <strong>Saldo:</strong>
+            <span th:text="${#numbers.formatCurrency(pessoa.saldo)}"></span>
+          </p>
+
+          <div th:if="${pessoa.tipo?.name() == 'FISICA'}">
+            <p><strong>CPF:</strong> <span th:text="${pessoa.cpf}"></span></p>
+            <p><strong>RG:</strong> <span th:text="${pessoa.rg}"></span></p>
+            <p>
+              <strong>Data de Nascimento:</strong>
+              <span
+                th:text="${#temporals.format(pessoa.nascimento, 'dd/MM/yyyy')}"
+              ></span>
+            </p>
+          </div>
+
+          <div th:if="${pessoa.tipo?.name() == 'JURIDICA'}">
+            <p><strong>CNPJ:</strong> <span th:text="${pessoa.cnpj}"></span></p>
+            <p>
+              <strong>Inscrição Estadual:</strong>
+              <span th:text="${pessoa.inscEstadual}"></span>
+            </p>
+            <p>
+              <strong>Data de Abertura:</strong>
+              <span
+                th:text="${#temporals.format(pessoa.abertura, 'dd/MM/yyyy')}"
+              ></span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

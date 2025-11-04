@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="layout :: layout(~{::title}, ~{::content})"
+>
+  <head>
+    <title>Formulário de Pessoa</title>
+  </head>
+  <body>
+    <div th:fragment="content">
+      <h2 th:text="${pessoa.id == null ? 'Nova Pessoa' : 'Editar Pessoa'}"></h2>
+
+      <form th:action="@{/pessoas/save}" th:object="${pessoa}" method="post">
+        <input type="hidden" th:field="*{id}" />
+
+        <div class="mb-3">
+          <label for="nome" class="form-label">Nome:</label>
+          <input type="text" th:field="*{nome}" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+          <label for="tipo" class="form-label">Tipo:</label>
+          <select th:field="*{tipo}" class="form-select" required>
+            <option
+              th:each="tipo : ${tipos}"
+              th:value="${tipo}"
+              th:text="${tipo}"
+            ></option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="saldo" class="form-label">Saldo:</label>
+          <input
+            type="number"
+            th:field="*{saldo}"
+            class="form-control"
+            step="0.01"
+          />
+        </div>
+
+        <!-- Campos específicos para Pessoa Física -->
+        <div th:if="${pessoa.tipo?.name() == 'FISICA'}">
+          <div class="mb-3">
+            <label for="cpf" class="form-label">CPF:</label>
+            <input type="text" th:field="*{cpf}" class="form-control" />
+          </div>
+          <div class="mb-3">
+            <label for="rg" class="form-label">RG:</label>
+            <input type="text" th:field="*{rg}" class="form-control" />
+          </div>
+          <div class="mb-3">
+            <label for="nascimento" class="form-label"
+              >Data de Nascimento:</label
+            >
+            <input type="date" th:field="*{nascimento}" class="form-control" />
+          </div>
+        </div>
+
+        <!-- Campos específicos para Pessoa Jurídica -->
+        <div th:if="${pessoa.tipo?.name() == 'JURIDICA'}">
+          <div class="mb-3">
+            <label for="cnpj" class="form-label">CNPJ:</label>
+            <input type="text" th:field="*{cnpj}" class="form-control" />
+          </div>
+          <div class="mb-3">
+            <label for="inscEstadual" class="form-label"
+              >Inscrição Estadual:</label
+            >
+            <input
+              type="text"
+              th:field="*{inscEstadual}"
+              class="form-control"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="abertura" class="form-label">Data de Abertura:</label>
+            <input type="date" th:field="*{abertura}" class="form-control" />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <button type="submit" class="btn btn-primary">Salvar</button>
+          <a th:href="@{/pessoas}" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </body>
+</html>

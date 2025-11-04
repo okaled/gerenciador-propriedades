@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{layout :: layout(titulo=~{::title}, conteudo=~{::main})}"
+>
+  <head>
+    <title>Dashboard - Sistema de Gestão de Ativos</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+  <body>
+    <main>
+      <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom"
+      >
+        <h1 class="h2">Dashboard</h1>
+      </div>
+
+      <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+          <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+              <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                  <div
+                    class="text-xs font-weight-bold text-primary text-uppercase mb-1"
+                  >
+                    Total de Ativos
+                  </div>
+                  <div
+                    class="h5 mb-0 font-weight-bold text-gray-800"
+                    th:text="${totalAtivos ?: 0}"
+                  >
+                    0
+                  </div>
+                </div>
+                <div class="col-auto">
+                  <i class="bi bi-building fa-2x text-gray-300"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+          <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+              <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                  <div
+                    class="text-xs font-weight-bold text-success text-uppercase mb-1"
+                  >
+                    Total de Clientes
+                  </div>
+                  <div
+                    class="h5 mb-0 font-weight-bold text-gray-800"
+                    th:text="${totalClientes ?: 0}"
+                  >
+                    0
+                  </div>
+                </div>
+                <div class="col-auto">
+                  <i class="bi bi-people fa-2x text-gray-300"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+          <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+              <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                  <div
+                    class="text-xs font-weight-bold text-info text-uppercase mb-1"
+                  >
+                    Ações Disponíveis
+                  </div>
+                  <div
+                    class="h5 mb-0 font-weight-bold text-gray-800"
+                    th:text="${acoesDisponiveis ?: 0}"
+                  >
+                    0
+                  </div>
+                </div>
+                <div class="col-auto">
+                  <i class="bi bi-graph-up fa-2x text-gray-300"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+          <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+              <div class="row no-gutters align-items-center">
+                <div class="col mr-2">
+                  <div
+                    class="text-xs font-weight-bold text-warning text-uppercase mb-1"
+                  >
+                    Valor Total dos Ativos
+                  </div>
+                  <div class="h5 mb-0 font-weight-bold text-gray-800">
+                    R$
+                    <span
+                      th:text="${#numbers.formatDecimal(valorTotalAtivos ?: 0, 1, 'POINT', 2, 'COMMA')}"
+                      >0,00</span
+                    >
+                  </div>
+                </div>
+                <div class="col-auto">
+                  <i class="bi bi-currency-dollar fa-2x text-gray-300"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3">
+              <h6 class="m-0 font-weight-bold text-primary">Ações Rápidas</h6>
+            </div>
+            <div class="card-body">
+              <div class="d-grid gap-2">
+                <a href="/ativos/novo" class="btn btn-primary">
+                  <i class="bi bi-plus-circle"></i> Cadastrar Novo Ativo
+                </a>
+                <a href="/pessoas/nova-fisica" class="btn btn-success">
+                  <i class="bi bi-person-plus"></i> Cadastrar Pessoa Física
+                </a>
+                <a href="/pessoas/nova-juridica" class="btn btn-success">
+                  <i class="bi bi-building-add"></i> Cadastrar Pessoa Jurídica
+                </a>
+                <a href="/acoes/mercado" class="btn btn-info">
+                  <i class="bi bi-graph-up"></i> Ver Mercado de Ações
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3">
+              <h6 class="m-0 font-weight-bold text-primary">
+                Últimas Transações
+              </h6>
+            </div>
+            <div class="card-body">
+              <div
+                th:if="${ultimasTransacoes != null and !ultimasTransacoes.isEmpty()}"
+              >
+                <div
+                  th:each="transacao : ${ultimasTransacoes}"
+                  class="d-flex justify-content-between align-items-center mb-2"
+                >
+                  <div>
+                    <small
+                      class="text-muted"
+                      th:text="${#temporals.format(transacao.dataTransacao, 'dd/MM/yyyy HH:mm')}"
+                    ></small>
+                    <br />
+                    <span th:text="${transacao.pessoa != null ? transacao.pessoa.nome : 'N/A'}"></span>
+                  </div>
+                  <div class="text-end">
+                    <span
+                      class="badge"
+                      th:classappend="${transacao.tipo.name() == 'DEPOSITO' or transacao.tipo.name() == 'VENDA_ACOES'} ? 'bg-success' : 'bg-danger'"
+                      th:text="${transacao.tipo.name()}"
+                    ></span>
+                    <br />
+                    <strong
+                      >R$
+                      <span
+                        th:text="${#numbers.formatDecimal(transacao.valor, 1, 'POINT', 2, 'COMMA')}"
+                      ></span
+                    ></strong>
+                  </div>
+                </div>
+              </div>
+              <div
+                th:if="${ultimasTransacoes == null or ultimasTransacoes.isEmpty()}"
+                class="text-center text-muted"
+              >
+                <i class="bi bi-inbox"></i>
+                <p>Nenhuma transação recente</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

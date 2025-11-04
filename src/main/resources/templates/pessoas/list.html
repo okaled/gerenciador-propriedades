@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(titulo=~{::title}, conteudo=~{::main})}">
+  <head>
+    <title>Lista de Pessoas</title>
+  </head>
+  <body>
+    <main>
+      <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h1><i class="fas fa-users me-2"></i>Lista de Pessoas</h1>
+          <div>
+            <a th:href="@{/pessoas/nova-fisica}" class="btn btn-primary">
+              <i class="fas fa-user-plus me-1"></i> Nova Pessoa Física
+            </a>
+            <a th:href="@{/pessoas/nova-juridica}" class="btn btn-info text-white">
+              <i class="fas fa-building me-1"></i> Nova Pessoa Jurídica
+            </a>
+          </div>
+        </div>
+
+        <div th:if="${sucesso}" class="alert alert-success" role="alert" th:text="${sucesso}"></div>
+        <div th:if="${erro}" class="alert alert-danger" role="alert" th:text="${erro}"></div>
+
+        <div class="card">
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Nome / Razão Social</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="pessoa : ${pessoas}">
+                  <th scope="row" th:text="${pessoa.id}">1</th>
+                  <td th:text="${pessoa.tipo.name() == 'FISICA' ? pessoa.nome : pessoa.razaoSocial}">Nome da Pessoa</td>
+                  <td>
+                    <span th:if="${pessoa.tipo.name() == 'FISICA'}" class="badge bg-secondary">Pessoa Física</span>
+                    <span th:if="${pessoa.tipo.name() == 'JURIDICA'}" class="badge bg-dark">Pessoa Jurídica</span>
+                  </td>
+                  <td th:text="${pessoa.email}">email@exemplo.com</td>
+                  <td>
+                    <a th:href="@{/pessoas/detalhes/{id}(id=${pessoa.id})}" class="btn btn-sm btn-outline-primary">
+                      <i class="fas fa-eye me-1"></i> Detalhes
+                    </a>
+                    <a th:href="@{/pessoas/editar/{id}(id=${pessoa.id})}" class="btn btn-sm btn-outline-warning">
+                      <i class="fas fa-edit me-1"></i> Editar
+                    </a>
+                    <form th:action="@{/pessoas/deletar/{id}(id=${pessoa.id})}" method="post" class="d-inline">
+                      <button type="submit" class="btn btn-sm btn-outline-danger"
+                              onclick="return confirm('Tem certeza que deseja excluir esta pessoa?');">
+                        <i class="fas fa-trash-alt me-1"></i> Excluir
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(pessoas)}">
+                  <td colspan="5" class="text-center">Nenhuma pessoa cadastrada.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

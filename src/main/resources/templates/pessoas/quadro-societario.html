@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(titulo=~{::title}, conteudo=~{::main})}">
+<head>
+    <title>Gerenciar Quadro Societário</title>
+</head>
+<body>
+<main>
+    <div class="container mt-4">
+        <h1>
+            <i class="fas fa-users-cog me-2"></i>
+            Quadro Societário de <span th:text="${empresa.razaoSocial}"></span>
+        </h1>
+
+        <!-- Formulário para Adicionar Novo Sócio -->
+        <div class="card mt-4">
+            <div class="card-header">
+                Adicionar Novo Sócio
+            </div>
+            <div class="card-body">
+                <form th:action="@{/pessoas/adicionar-socio}" method="post">
+                    <input type="hidden" name="empresaId" th:value="${empresa.id}" />
+                    <div class="row">
+                        <div class="col-md-5 mb-3">
+                            <label for="socioId" class="form-label">Sócio (Pessoa Física)</label>
+                            <select class="form-select" id="socioId" name="socioId" required>
+                                <option value="">Selecione um sócio...</option>
+                                <option th:each="pf : ${pessoasFisicas}" th:value="${pf.id}" th:text="${pf.nome} + ' (' + ${pf.cpf} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="cargo" class="form-label">Cargo</label>
+                            <input type="text" class="form-control" id="cargo" name="cargo" required>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label for="percentual" class="form-label">Participação (%)</label>
+                            <input type="number" step="0.01" class="form-control" id="percentual" name="percentual" required>
+                        </div>
+                        <div class="col-md-2 mb-3 d-flex align-items-end">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="podeRepresentar" name="podeRepresentar" value="true">
+                                <label class="form-check-label" for="podeRepresentar">
+                                    Pode Representar
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i> Adicionar Sócio
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tabela do Quadro Societário Atual -->
+        <div class="card mt-4">
+            <div class="card-header">
+                Sócios Atuais
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th>Sócio</th>
+                        <th>Cargo</th>
+                        <th>Participação</th>
+                        <th>Pode Representar?</th>
+                        <th>Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="socio : ${quadroSocietario}">
+                        <td th:text="${socio.socio.nome}"></td>
+                        <td th:text="${socio.cargo}"></td>
+                        <td th:text="${#numbers.formatPercent(socio.percentualParticipacao, 1, 2)}"></td>
+                        <td>
+                            <i th:if="${socio.podeRepresentar}" class="fas fa-check-circle text-success"></i>
+                            <i th:unless="${socio.podeRepresentar}" class="fas fa-times-circle text-danger"></i>
+                        </td>
+                        <td>
+                            <!-- Adicionar botões de editar/remover sócio aqui -->
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(quadroSocietario)}">
+                        <td colspan="5" class="text-center">Nenhum sócio cadastrado.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a th:href="@{/pessoas/detalhes/{id}(id=${empresa.id})}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Voltar aos Detalhes da Empresa
+            </a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

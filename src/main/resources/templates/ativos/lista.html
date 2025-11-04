@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{layout :: layout(~{::title}, ~{::main})}"
+>
+  <head>
+    <title>Gestão de Ativos</title>
+  </head>
+  <body>
+    <main>
+      <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom"
+      >
+        <h1 class="h2">Gestão de Ativos</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+          <div class="btn-group me-2">
+            <a href="/ativos/novo" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-plus-circle"></i> Nova Propriedade
+            </a>
+            <a href="/ativos/novo-movel" class="btn btn-sm btn-outline-success">
+              <i class="bi bi-truck"></i> Novo Ativo Móvel
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-striped table-sm">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>Tipo</th>
+              <th>Valor Total</th>
+              <th>Preço da Cota</th>
+              <th>Cotas Disponíveis</th>
+              <th>Categorias</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="ativo : ${ativos}">
+              <td th:text="${ativo.id}"></td>
+              <td th:text="${ativo.nome}"></td>
+              <td>
+                <span
+                  th:if="${ativo instanceof T(com.fatec.GerenciamentoPropriedades.model.Propriedade)}"
+                  class="badge bg-primary"
+                  >Propriedade</span
+                >
+                <span
+                  th:if="${ativo instanceof T(com.fatec.GerenciamentoPropriedades.model.AtivoMovel)}"
+                  class="badge bg-success"
+                  >Ativo Móvel</span
+                >
+              </td>
+              <td>
+                R$
+                <span
+                  th:text="${#numbers.formatDecimal(ativo.valor, 1, 2)}"
+                ></span>
+              </td>
+              <td th:text="${#numbers.formatCurrency(@ativoService.calcularValorPorAcao(ativo))}"></td>
+              <td>
+                <span
+                  class="badge"
+                  th:classappend="${ativo.acoesDisponiveis > 0} ? 'bg-success' : 'bg-warning'"
+                  th:text="${ativo.acoesDisponiveis}"
+                ></span>
+              </td>
+              <td>
+                <span
+                  th:each="categoria, iterStat : ${ativo.categorias}"
+                  class="badge bg-secondary me-1"
+                  th:text="${categoria.tipo}"
+                ></span>
+              </td>
+              <td>
+                <div class="btn-group" role="group">
+                  <a
+                    th:href="@{/ativos/detalhes/{id}(id=${ativo.id})}"
+                    class="btn btn-sm btn-outline-info"
+                  >
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <a
+                    th:href="@{/ativos/editar/{id}(id=${ativo.id})}"
+                    class="btn btn-sm btn-outline-warning"
+                  >
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <form
+                    th:action="@{/ativos/deletar/{id}(id=${ativo.id})}"
+                    method="post"
+                    style="display: inline"
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn-sm btn-outline-danger"
+                      onclick="return confirm('Tem certeza que deseja deletar este ativo?')"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div th:if="${ativos.isEmpty()}" class="text-center mt-5">
+        <i class="bi bi-building display-1 text-muted"></i>
+        <h3 class="text-muted">Nenhum ativo cadastrado</h3>
+        <p class="text-muted">Comece adicionando seu primeiro ativo!</p>
+        <a href="/ativos/novo" class="btn btn-primary">
+          <i class="bi bi-plus-circle"></i> Cadastrar Primeiro Ativo
+        </a>
+      </div>
+    </main>
+  </body>
+</html>

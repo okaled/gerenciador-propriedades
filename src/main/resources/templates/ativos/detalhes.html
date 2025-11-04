@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head>
+    <title th:text="'Detalhes do Ativo: ' + ${ativo.nome}">Detalhes do Ativo</title>
+</head>
+<body>
+<main>
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2" th:text="${ativo.nome}">Nome do Ativo</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a th:href="@{/ativos/editar/{id}(id=${ativo.id})}" class="btn btn-sm btn-outline-warning me-2">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+            <a href="/ativos" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar para a Lista
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    Informações Gerais
+                </div>
+                <div class="card-body">
+                    <p><strong>ID:</strong> <span th:text="${ativo.id}"></span></p>
+                    <p><strong>Descrição:</strong> <span th:text="${ativo.descricao}"></span></p>
+                    <p><strong>Tipo:</strong>
+                        <span th:if="${ativo instanceof T(com.fatec.GerenciamentoPropriedades.model.Propriedade)}" class="badge bg-primary">Propriedade</span>
+                        <span th:if="${ativo instanceof T(com.fatec.GerenciamentoPropriedades.model.AtivoMovel)}" class="badge bg-success">Ativo Móvel</span>
+                    </p>
+                    <p><strong>Categorias:</strong>
+                        <span th:each="categoria : ${ativo.categorias}" class="badge bg-secondary me-1" th:text="${categoria.tipo}"></span>
+                        <span th:if="${#lists.isEmpty(ativo.categorias)}" class="text-muted">Nenhuma</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Detalhes específicos de Propriedade -->
+            <div th:if="${ativo instanceof T(com.fatec.GerenciamentoPropriedades.model.Propriedade)}" class="card mt-3">
+                <div class="card-header">
+                    Detalhes da Propriedade
+                </div>
+                <div class="card-body">
+                    <p><strong>Tipo de Propriedade:</strong> <span th:text="${ativo.tipoPropriedade}"></span></p>
+                    <p><strong>Número de Registro:</strong> <span th:text="${ativo.numeroRegistro}"></span></p>
+                    <p><strong>Área Total:</strong> <span th:text="${ativo.areaTotal} + ' m²'"></span></p>
+                    <p><strong>Quotas Totais:</strong> <span th:text="${ativo.quotas}"></span></p>
+                    <p><strong>Quotas Disponíveis:</strong> <span th:text="${ativo.quotasDisponiveis}"></span></p>
+                </div>
+            </div>
+
+            <!-- Detalhes específicos de Ativo Móvel -->
+            <div th:if="${ativo instanceof T(com.fatec.GerenciamentoPropriedades.model.AtivoMovel)}" class="card mt-3">
+                <div class="card-header">
+                    Detalhes do Ativo Móvel
+                </div>
+                <div class="card-body">
+                    <p><strong>Tipo de Ativo:</strong> <span th:text="${ativo.tipoAtivo}"></span></p>
+                    <p><strong>Marca:</strong> <span th:text="${ativo.marca}"></span></p>
+                    <p><strong>Modelo:</strong> <span th:text="${ativo.modelo}"></span></p>
+                    <p><strong>Ano:</strong> <span th:text="${ativo.ano}"></span></p>
+                    <p><strong>Número de Série:</strong> <span th:text="${ativo.numeroSerie}"></span></p>
+                </div>
+            </div>
+
+            <!-- Endereço -->
+            <div th:if="${ativo.endereco}" class="card mt-3">
+                <div class="card-header">
+                    Endereço
+                </div>
+                <div class="card-body">
+                    <p><span th:text="${ativo.endereco.logradouro} + ', ' + ${ativo.endereco.numero}"></span></p>
+                    <p><span th:text="${ativo.endereco.bairro} + ', ' + ${ativo.endereco.cidade} + ' - ' + ${ativo.endereco.uf}"></span></p>
+                    <p><strong>CEP:</strong> <span th:text="${ativo.endereco.cep}"></span></p>
+                    <p th:if="${ativo.endereco.complemento}"><strong>Complemento:</strong> <span th:text="${ativo.endereco.complemento}"></span></p>
+                </div>
+            </div>
+
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    Valores e Ações
+                </div>
+                <div class="card-body">
+                    <h4>Valor Total: <span class="text-success" th:text="'R$ ' + ${#numbers.formatDecimal(ativo.valor, 1, 'POINT', 2, 'COMMA')}"></span></h4>
+                    <hr>
+                    <p><strong>Total de Ações:</strong> <span th:text="${ativo.totalAcoes}"></span></p>
+                    <p><strong>Ações Disponíveis:</strong> <span th:text="${ativo.acoesDisponiveis}"></span></p>
+                    <p><strong>Valor por Ação:</strong> <span th:text="'R$ ' + ${#numbers.formatDecimal(valorPorAcao, 1, 'POINT', 4, 'COMMA')}"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
