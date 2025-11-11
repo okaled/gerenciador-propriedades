@@ -6,7 +6,6 @@ import com.fatec.GerenciamentoPropriedades.repository.TransacaoRepository;
 import com.fatec.GerenciamentoPropriedades.service.AtivoService;
 import com.fatec.GerenciamentoPropriedades.service.PessoaService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,7 +42,6 @@ public class HomeController {
                 .filter(valor -> valor != null)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // Busca as 10 últimas transações ordenadas por data
         List<Transacao> ultimasTransacoes = transacaoRepository.findTop10ByOrderByDataTransacaoDesc();
 
         model.addAttribute("totalAtivos", totalAtivos);

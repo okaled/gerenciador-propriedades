@@ -23,7 +23,6 @@ public class QuadroSocietarioService {
     public QuadroSocietario adicionarSocio(PessoaJuridica empresa, PessoaFisica socio, 
                                           BigDecimal percentual, String cargo, Boolean podeRepresentar) throws Exception {
         
-        // Validar se o percentual total não ultrapassa 100%
         BigDecimal totalAtual = calcularPercentualTotal(empresa.getId());
         if (totalAtual.add(percentual).compareTo(BigDecimal.valueOf(100)) > 0) {
             throw new Exception("Percentual total não pode ultrapassar 100%");
@@ -41,7 +40,6 @@ public class QuadroSocietarioService {
     }
     
     public List<PessoaFisica> listarRepresentantesLegais(Long empresaId) {
-        // Versão simplificada sem query customizada
         List<QuadroSocietario> representantes = quadroSocietarioRepository.findByPessoaJuridicaIdAndPodeRepresentarTrue(empresaId);
         return representantes.stream()
             .map(QuadroSocietario::getSocio)
@@ -49,7 +47,6 @@ public class QuadroSocietarioService {
     }
     
     public BigDecimal calcularPercentualTotal(Long empresaId) {
-        // Versão simplificada sem query customizada
         List<QuadroSocietario> quadro = quadroSocietarioRepository.findByPessoaJuridicaId(empresaId);
         return quadro.stream()
             .map(QuadroSocietario::getPercentualParticipacao)

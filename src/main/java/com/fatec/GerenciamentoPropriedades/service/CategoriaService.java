@@ -3,6 +3,7 @@ package com.fatec.GerenciamentoPropriedades.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import static java.util.stream.Collectors.toList;
 
 import org.springframework.stereotype.Service;
 
@@ -29,7 +30,6 @@ public class CategoriaService {
             categoria.setId(nextId++);
             categorias.add(categoria);
         } else {
-            // Atualizar categoria existente
             for (int i = 0; i < categorias.size(); i++) {
                 if (categorias.get(i).getId().equals(categoria.getId())) {
                     categorias.set(i, categoria);
@@ -47,7 +47,7 @@ public class CategoriaService {
     public List<Categoria> findByTipoContaining(String tipo) {
         return categorias.stream()
                 .filter(c -> c.getTipo().toLowerCase().contains(tipo.toLowerCase()))
-                .collect(java.util.stream.Collectors.toList());
+                .collect(toList());
     }
 
     public List<Categoria> getCategorias() {

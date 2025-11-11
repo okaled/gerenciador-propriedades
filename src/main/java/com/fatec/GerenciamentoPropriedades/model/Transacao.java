@@ -26,11 +26,10 @@ public class Transacao {
     
     @ManyToOne
     @JoinColumn(name = "ativo_id")
-    private Ativo ativo; // Nullable - só para transações de ações
+    private Ativo ativo;
     
-    private Integer quantidadeAcoes; // Nullable - só para transações de ações
+    private Integer quantidadeAcoes;
     
-    // Construtores
     public Transacao() {
         this.dataTransacao = LocalDateTime.now();
     }
@@ -43,7 +42,6 @@ public class Transacao {
         this.dataTransacao = LocalDateTime.now();
     }
     
-    // Getters e Setters
     public Long getId() {
         return id;
     }

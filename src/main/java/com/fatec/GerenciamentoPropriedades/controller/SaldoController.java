@@ -32,19 +32,9 @@ public class SaldoController {
 
     @GetMapping("/{pessoaId}")
     public String gerenciarSaldo(@PathVariable Long pessoaId, Model model) {
-        Optional<Pessoa> pessoa = pessoaService.buscarPorId(pessoaId);
-        if (pessoa.isPresent()) {
-            model.addAttribute("pessoa", pessoa.get());
-            
-            // Últimas transações
-            LocalDateTime inicio = LocalDateTime.now().minusDays(30);
-            LocalDateTime fim = LocalDateTime.now();
-            List<Transacao> transacoes = transacaoService.buscarExtratoPorPessoa(pessoaId, inicio, fim);
-            model.addAttribute("transacoes", transacoes);
-            
-            return "saldo/gerenciar";
-        }
-        return "redirect:/pessoas";
+        return buscarPessoaComTransacoes(pessoaId, 30, model)
+                .map(p -> "saldo/gerenciar")
+                .orElse("redirect:/pessoas");
     }
 
     @PostMapping("/depositar")
@@ -94,25 +84,34 @@ public class SaldoController {
     public String extrato(@PathVariable Long pessoaId,
                          @RequestParam(required = false) String periodo,
                          Model model) {
-        Optional<Pessoa> pessoa = pessoaService.buscarPorId(pessoaId);
-        if (pessoa.isPresent()) {
-            model.addAttribute("pessoa", pessoa.get());
-            
-            LocalDateTime inicio, fim = LocalDateTime.now();
-            
-            switch (periodo != null ? periodo : "30") {
-                case "7": inicio = fim.minusDays(7); break;
-                case "90": inicio = fim.minusDays(90); break;
-                case "365": inicio = fim.minusDays(365); break;
-                default: inicio = fim.minusDays(30); break;
-            }
-            
+        int dias = calcularDiasPorPeriodo(periodo);
+        return buscarPessoaComTransacoes(pessoaId, dias, model)
+                .map(p -> {
+                    model.addAttribute("periodo", periodo);
+                    return "saldo/extrato";
+                })
+                .orElse("redirect:/pessoas");
+    }
+
+    private Optional<Pessoa> buscarPessoaComTransacoes(Long pessoaId, int dias, Model model) {
+        Optional<Pessoa> pessoaOpt = pessoaService.buscarPorId(pessoaId);
+        pessoaOpt.ifPresent(pessoa -> {
+            model.addAttribute("pessoa", pessoa);
+            LocalDateTime fim = LocalDateTime.now();
+            LocalDateTime inicio = fim.minusDays(dias);
             List<Transacao> transacoes = transacaoService.buscarExtratoPorPessoa(pessoaId, inicio, fim);
             model.addAttribute("transacoes", transacoes);
-            model.addAttribute("periodo", periodo);
-            
-            return "saldo/extrato";
+        });
+        return pessoaOpt;
+    }
+
+    private int calcularDiasPorPeriodo(String periodo) {
+        if (periodo == null) return 30;
+        switch (periodo) {
+            case "7": return 7;
+            case "90": return 90;
+            case "365": return 365;
+            default: return 30;
         }
-        return "redirect:/pessoas";
     }
 }

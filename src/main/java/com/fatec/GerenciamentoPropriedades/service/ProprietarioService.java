@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import static java.util.stream.Collectors.toList;
 
 @Service
 public class ProprietarioService {
@@ -29,20 +30,17 @@ public class ProprietarioService {
     
     public Proprietario save(Proprietario proprietario) {
         if (proprietario.getId() == null) {
-            // Verificar se há quotas disponíveis
             if (proprietario.getPropriedade().getQuotasDisponiveis() < proprietario.getQuotas()) {
                 throw new RuntimeException("Quotas insuficientes disponíveis");
             }
             
             proprietario.setId(nextId++);
-            // Diminuir quotas disponíveis
             propriedadeService.atualizarQuotasDisponiveis(
                 proprietario.getPropriedade().getId(), 
                 proprietario.getQuotas()
             );
             proprietarios.add(proprietario);
         } else {
-            // Atualizar proprietário existente
             for (int i = 0; i < proprietarios.size(); i++) {
                 if (proprietarios.get(i).getId().equals(proprietario.getId())) {
                     proprietarios.set(i, proprietario);
@@ -57,7 +55,6 @@ public class ProprietarioService {
         Optional<Proprietario> proprietario = findById(id);
         if (proprietario.isPresent()) {
             Proprietario prop = proprietario.get();
-            // Devolver quotas para a propriedade
             prop.getPropriedade().setQuotasDisponiveis(
                 prop.getPropriedade().getQuotasDisponiveis() + prop.getQuotas()
             );
@@ -70,12 +67,12 @@ public class ProprietarioService {
     public List<Proprietario> findByPessoaId(Long pessoaId) {
         return proprietarios.stream()
                 .filter(p -> p.getPessoa().getId().equals(pessoaId))
-                .collect(java.util.stream.Collectors.toList());
+                .collect(toList());
     }
     
     public List<Proprietario> findByPropriedadeId(Long propriedadeId) {
         return proprietarios.stream()
                 .filter(p -> p.getPropriedade().getId().equals(propriedadeId))
-                .collect(java.util.stream.Collectors.toList());
+                .collect(toList());
     }
 }

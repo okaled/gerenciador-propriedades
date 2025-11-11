@@ -9,7 +9,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToMany;
 
-@Entity  // <- ESTA ANOTAÇÃO DEVE ESTAR PRESENTE
+@Entity
 public class PessoaJuridica extends Pessoa {
     
     private String cnpj;
@@ -49,7 +49,6 @@ public class PessoaJuridica extends Pessoa {
             .collect(Collectors.toList());
     }
     
-    // Getters e Setters
     public String getCnpj() {
         return cnpj;
     }

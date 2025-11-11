@@ -62,33 +62,26 @@ public class AcaoService {
             throw new Exception("Pessoas jurídicas não podem adquirir ativos móveis diretamente. Use um representante legal.");
         }
         
-        // Verifica se há ações disponíveis
         if (ativo.getAcoesDisponiveis() < quantidade) {
             throw new Exception("Não há ações suficientes disponíveis");
         }
         
-        // Calcula valor total
         BigDecimal valorPorAcao = ativoService.calcularValorPorAcao(ativo);
         BigDecimal valorTotal = valorPorAcao.multiply(BigDecimal.valueOf(quantidade));
         
-        // Verifica saldo
         if (!pessoa.temSaldoSuficiente(valorTotal)) {
             throw new Exception("Saldo insuficiente");
         }
         
-        // Realiza a transação
         pessoa.sacar(valorTotal);
         ativoService.reservarAcoes(ativoId, quantidade);
         
-        // Cria a ação
         Acao acao = new Acao(pessoa, ativo, quantidade, valorPorAcao);
         acao.setValorPago(valorTotal);
         acao = acaoRepository.save(acao);
         
-        // Salva pessoa atualizada
         pessoaService.salvar(pessoa);
         
-        // Registra transação
         transacaoService.registrarCompraAcoes(pessoa, ativo, quantidade, valorTotal);
         
         return acao;
@@ -108,28 +101,21 @@ public class AcaoService {
             throw new Exception("Quantidade de venda maior que a possuída");
         }
         
-        // Calcula valor de venda (valor atual de mercado)
         BigDecimal valorAtualPorAcao = ativoService.calcularValorPorAcao(acao.getAtivo());
         BigDecimal valorVenda = valorAtualPorAcao.multiply(BigDecimal.valueOf(quantidadeVenda));
         
-        // Atualiza saldo da pessoa
         acao.getProprietario().depositar(valorVenda);
         pessoaService.salvar(acao.getProprietario());
         
-        // Libera ações no ativo
         ativoService.liberarAcoes(acao.getAtivo().getId(), quantidadeVenda);
         
-        // Atualiza ou remove a ação
         if (acao.getQuantidade().equals(quantidadeVenda)) {
-            // Venda total - remove a ação
             acaoRepository.delete(acao);
         } else {
-            // Venda parcial - atualiza quantidade
             acao.setQuantidade(acao.getQuantidade() - quantidadeVenda);
             acaoRepository.save(acao);
         }
         
-        // Registra transação
         transacaoService.registrarVendaAcoes(acao.getProprietario(), acao.getAtivo(), quantidadeVenda, valorVenda);
         
         return valorVenda;

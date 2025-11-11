@@ -28,7 +28,6 @@ public class AtivoService {
     
     @Transactional
     public Ativo salvar(Ativo ativo) {
-        // Se for um novo ativo, inicializa as ações disponíveis com o total de ações.
         if (ativo.getId() == null && ativo.getTotalAcoes() != null) {
             ativo.setAcoesDisponiveis(ativo.getTotalAcoes());
         }

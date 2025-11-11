@@ -18,7 +18,6 @@ public class PessoaFisica extends Pessoa {
         this.cpf = cpf;
     }
     
-    // Getters e Setters
     public String getCpf() {
         return cpf;
     }

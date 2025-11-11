@@ -31,7 +31,6 @@ public class QuadroSocietario {
     private String cargo;
     private Boolean podeRepresentar = false;
     
-    // Construtores
     public QuadroSocietario() {
     }
     
@@ -41,7 +40,6 @@ public class QuadroSocietario {
         this.percentualParticipacao = percentual;
     }
     
-    // Getters e Setters
     public Long getId() {
         return id;
     }

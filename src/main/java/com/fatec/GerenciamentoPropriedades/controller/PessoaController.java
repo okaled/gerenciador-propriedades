@@ -45,7 +45,7 @@ public class PessoaController {
     @GetMapping("/nova-fisica")
     public String novaPessoaFisica(Model model) {
         PessoaFisica p = new PessoaFisica();
-        p.adicionarEndereco(new Endereco()); // Garante que a lista de endereços não está vazia
+        p.adicionarEndereco(new Endereco());
         model.addAttribute("pessoa", p);
         model.addAttribute("tiposEndereco", TipoEndereco.values());
         return "pessoas/formulario-fisica";
@@ -54,7 +54,7 @@ public class PessoaController {
     @GetMapping("/nova-juridica")
     public String novaPessoaJuridica(Model model) {
         PessoaJuridica p = new PessoaJuridica();
-        p.adicionarEndereco(new Endereco()); // Garante que a lista de endereços não está vazia
+        p.adicionarEndereco(new Endereco());
         model.addAttribute("pessoa", p);
         model.addAttribute("tiposEndereco", TipoEndereco.values());
         return "pessoas/formulario-juridica";
@@ -63,33 +63,33 @@ public class PessoaController {
     @PostMapping("/salvar-fisica")
     public String salvarPessoaFisica(@ModelAttribute("pessoa") PessoaFisica pessoa,
                                    RedirectAttributes redirectAttributes) {
+        return salvarPessoa(pessoa, "Pessoa física", redirectAttributes);
+    }
+
+    @PostMapping("/salvar-juridica")
+    public String salvarPessoaJuridica(@ModelAttribute("pessoa") PessoaJuridica pessoa,
+                                     RedirectAttributes redirectAttributes) {
+        return salvarPessoa(pessoa, "Pessoa jurídica", redirectAttributes);
+    }
+
+    private String salvarPessoa(Pessoa pessoa, String tipoPessoa, RedirectAttributes redirectAttributes) {
         try {
-            // O endereço é adicionado à lista de endereços da pessoa no formulário.
-            // Apenas definimos qual é o principal se ele foi preenchido.
-            if (!pessoa.getEnderecos().isEmpty() && pessoa.getEnderecos().get(0).getLogradouro() != null) {
-                pessoa.getEnderecos().get(0).setPrincipal(true);
-            }
+            configurarEnderecoPrincipal(pessoa);
             pessoaService.salvar(pessoa);
-            redirectAttributes.addFlashAttribute("sucesso", "Pessoa física salva com sucesso!");
+            redirectAttributes.addFlashAttribute("sucesso", tipoPessoa + " salva com sucesso!");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("erro", "Erro ao salvar pessoa: " + e.getMessage());
         }
         return "redirect:/pessoas";
     }
 
-    @PostMapping("/salvar-juridica")
-    public String salvarPessoaJuridica(@ModelAttribute("pessoa") PessoaJuridica pessoa,
-                                     RedirectAttributes redirectAttributes) {
-        try {
-            if (!pessoa.getEnderecos().isEmpty() && pessoa.getEnderecos().get(0).getLogradouro() != null) {
-                pessoa.getEnderecos().get(0).setPrincipal(true);
+    private void configurarEnderecoPrincipal(Pessoa pessoa) {
+        if (!pessoa.getEnderecos().isEmpty()) {
+            Endereco primeiroEndereco = pessoa.getEnderecos().get(0);
+            if (primeiroEndereco.getLogradouro() != null) {
+                primeiroEndereco.setPrincipal(true);
             }
-            pessoaService.salvar(pessoa);
-            redirectAttributes.addFlashAttribute("sucesso", "Pessoa jurídica salva com sucesso!");
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("erro", "Erro ao salvar pessoa: " + e.getMessage());
         }
-        return "redirect:/pessoas";
     }
 
     @GetMapping("/detalhes/{id}")

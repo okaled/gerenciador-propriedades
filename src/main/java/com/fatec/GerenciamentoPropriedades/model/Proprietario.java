@@ -27,7 +27,6 @@ public class Proprietario {
     private Integer quotas;
     private LocalDate dataAquisicao;
     
-    // Construtores
     public Proprietario() {
         this.dataAquisicao = LocalDate.now();
     }
@@ -39,7 +38,6 @@ public class Proprietario {
         this.dataAquisicao = LocalDate.now();
     }
     
-    // Getters e Setters
     public Long getId() {
         return id;
     }

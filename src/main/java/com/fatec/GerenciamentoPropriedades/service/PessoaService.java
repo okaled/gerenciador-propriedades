@@ -43,37 +43,19 @@ public class PessoaService {
     
     @Transactional
     public void depositar(Long pessoaId, BigDecimal valor, String descricao) throws Exception {
-        Optional<Pessoa> pessoaOpt = buscarPorId(pessoaId);
+        validarValor(valor);
+        Pessoa pessoa = buscarPessoaOuLancarErro(pessoaId);
         
-        if (!pessoaOpt.isPresent()) {
-            throw new Exception("Pessoa não encontrada");
-        }
-        
-        if (valor.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new Exception("Valor deve ser positivo");
-        }
-        
-        Pessoa pessoa = pessoaOpt.get();
         pessoa.depositar(valor);
         salvar(pessoa);
         
-        // Registra transação
         transacaoService.registrarTransacao(pessoa, TipoTransacao.DEPOSITO, valor, descricao);
     }
     
     @Transactional
     public void sacar(Long pessoaId, BigDecimal valor, String descricao) throws Exception {
-        Optional<Pessoa> pessoaOpt = buscarPorId(pessoaId);
-        
-        if (!pessoaOpt.isPresent()) {
-            throw new Exception("Pessoa não encontrada");
-        }
-        
-        if (valor.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new Exception("Valor deve ser positivo");
-        }
-        
-        Pessoa pessoa = pessoaOpt.get();
+        validarValor(valor);
+        Pessoa pessoa = buscarPessoaOuLancarErro(pessoaId);
         
         if (!pessoa.sacar(valor)) {
             throw new Exception("Saldo insuficiente");
@@ -81,25 +63,14 @@ public class PessoaService {
         
         salvar(pessoa);
         
-        // Registra transação
         transacaoService.registrarTransacao(pessoa, TipoTransacao.SAQUE, valor, descricao);
     }
     
     @Transactional
     public void transferir(Long remetenteId, Long destinatarioId, BigDecimal valor, String descricao) throws Exception {
-        Optional<Pessoa> remetenteOpt = buscarPorId(remetenteId);
-        Optional<Pessoa> destinatarioOpt = buscarPorId(destinatarioId);
-        
-        if (!remetenteOpt.isPresent() || !destinatarioOpt.isPresent()) {
-            throw new Exception("Pessoa não encontrada");
-        }
-        
-        if (valor.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new Exception("Valor deve ser positivo");
-        }
-        
-        Pessoa remetente = remetenteOpt.get();
-        Pessoa destinatario = destinatarioOpt.get();
+        validarValor(valor);
+        Pessoa remetente = buscarPessoaOuLancarErro(remetenteId);
+        Pessoa destinatario = buscarPessoaOuLancarErro(destinatarioId);
         
         if (!remetente.sacar(valor)) {
             throw new Exception("Saldo insuficiente");
@@ -110,21 +81,25 @@ public class PessoaService {
         salvar(remetente);
         salvar(destinatario);
         
-        // Registra transações
         transacaoService.registrarTransacao(remetente, TipoTransacao.TRANSFERENCIA_ENVIADA, valor, "Transferência para: " + destinatario.getNome() + " - " + descricao);
         transacaoService.registrarTransacao(destinatario, TipoTransacao.TRANSFERENCIA_RECEBIDA, valor, "Transferência de: " + remetente.getNome() + " - " + descricao);
     }
     
     public void adicionarEndereco(Long pessoaId, Endereco endereco) throws Exception {
-        Optional<Pessoa> pessoaOpt = buscarPorId(pessoaId);
-        
-        if (!pessoaOpt.isPresent()) {
-            throw new Exception("Pessoa não encontrada");
-        }
-        
-        Pessoa pessoa = pessoaOpt.get();
+        Pessoa pessoa = buscarPessoaOuLancarErro(pessoaId);
         pessoa.adicionarEndereco(endereco);
         salvar(pessoa);
+    }
+    
+    private Pessoa buscarPessoaOuLancarErro(Long pessoaId) throws Exception {
+        return buscarPorId(pessoaId)
+                .orElseThrow(() -> new Exception("Pessoa não encontrada"));
+    }
+    
+    private void validarValor(BigDecimal valor) throws Exception {
+        if (valor.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new Exception("Valor deve ser positivo");
+        }
     }
     
     public List<Pessoa> buscarPorNome(String nome) {

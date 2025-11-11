@@ -11,7 +11,6 @@ public class PropriedadeController {
     
     @GetMapping
     public String list(Model model) {
-        System.out.println("PropriedadeController - método list chamado");
         return "propriedade/list";
     }
 }

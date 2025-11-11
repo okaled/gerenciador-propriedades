@@ -65,7 +65,6 @@ public abstract class Pessoa {
         return this.saldo.compareTo(valor) >= 0;
     }
     
-    // Getters e Setters
     public Long getId() {
         return id;
     }
